@@ -1,3 +1,4 @@
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 export class ApiError extends Error {}
@@ -9,8 +10,12 @@ function formatDetail(d: unknown): string {
   return 'Request failed'
 }
 
-export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+export async function api<T = any>(
+  path: string,
+  opts: { method?: string; body?: unknown; form?: FormData } = {}
+): Promise<T> {
   let res: Response
+
   try {
     res = await fetch(API_BASE_URL + '/api' + path, {
       method: opts.method || (opts.body || opts.form ? 'POST' : 'GET'),
@@ -20,12 +25,26 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   } catch {
     throw new ApiError('Cannot reach the STRATOS backend. Please try again later.')
   }
+
+  const responseText = await res.text()
+
   if (!res.ok) {
-    let detail: unknown = res.statusText
-    try { detail = (await res.json()).detail } catch { /* non-JSON error */ }
+    let detail: unknown = responseText || res.statusText
+    try {
+      detail = JSON.parse(responseText).detail ?? detail
+    } catch {}
     throw new ApiError(formatDetail(detail))
   }
-  return res.json()
+
+  if (!responseText.trim()) {
+    throw new ApiError('Backend returned an empty response. Please check the API endpoint.')
+  }
+
+  try {
+    return JSON.parse(responseText) as T
+  } catch {
+    throw new ApiError('Backend returned an invalid JSON response.')
+  }
 }
 
 export const reportUrl = (id: number, project = '', author = '') =>
