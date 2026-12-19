@@ -102,3 +102,10 @@ STRATOS/
 * Library embodied-carbon factors are indicative. Costs are never supplied: you enter your own prices.
 * Soil ML is trained on synthetic samples labelled by the rule engine, so it demonstrates the workflow, not real-soil accuracy.
 * Layer coefficients for pavements are user inputs with commonly quoted AASHTO starting values.
+
+ 
+## Live Demo
+
+- **Frontend:** https://stratos-web-dttz.onrender.com
+- **Backend API:** https://stratos-api-2l28.onrender.com
+- **API Documentation:** https://stratos-api-2l28.onrender.com/docs
